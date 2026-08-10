@@ -111,7 +111,19 @@ CREATE TABLE mess_services (
 ALTER TABLE mess_services ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public Read All Mess" ON mess_services FOR SELECT USING (true);
 CREATE POLICY "Public Insert Mess" ON mess_services FOR INSERT WITH CHECK (true);
-CREATE POLICY "Admin Update Mess" ON mess_services FOR UPDATE USING (true);`;
+CREATE POLICY "Admin Update Mess" ON mess_services FOR UPDATE USING (true);
+
+-- ── Owners Table ────────────────────────────────────────────────────────────
+CREATE TABLE owners (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL UNIQUE,
+  "aadhaarLast4" TEXT NOT NULL,
+  "registeredAt" TEXT NOT NULL,
+  "isApproved" BOOLEAN DEFAULT FALSE
+);
+
+ALTER TABLE owners DISABLE ROW LEVEL SECURITY;`;
 
   const copySql = () => {
     navigator.clipboard.writeText(sqlSchema);
