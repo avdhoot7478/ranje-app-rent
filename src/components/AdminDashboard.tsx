@@ -25,7 +25,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'pending' | 'all' | 'owners' | 'mess' | 'sql'>('pending');
   const [copiedSql, setCopiedSql] = useState(false);
-  const [owners, setOwners] = useState<RegisteredOwner[]>(getAllOwners());
+  const [owners, setOwners] = useState<RegisteredOwner[]>([]);
   const [messServices, setMessServices] = useState<MessService[]>([]);
 
   const refreshMess = async () => {
@@ -33,8 +33,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setMessServices(data);
   };
 
+  const refreshOwners = async () => {
+    const data = await getAllOwners();
+    setOwners(data);
+  };
+
   React.useEffect(() => {
     refreshMess();
+    refreshOwners();
   }, []);
 
   const pendingMess = messServices.filter(m => !m.isApproved);
@@ -46,9 +52,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const verifiedCount = properties.filter(p => p.isVerified).length;
   const availableCount = properties.filter(p => p.isAvailable && p.isApproved).length;
 
-  const handleToggleOwner = (ownerId: string) => {
-    toggleOwnerApproval(ownerId);
-    setOwners(getAllOwners());
+  const handleToggleOwner = async (ownerId: string) => {
+    await toggleOwnerApproval(ownerId);
+    await refreshOwners();
   };
 
   const sqlSchema = `CREATE TABLE properties (

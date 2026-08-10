@@ -34,12 +34,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, onSuccess, onClose }
   const [success, setSuccess] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleOwnerLogin = (e: React.FormEvent) => {
+  const handleOwnerLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
-    setTimeout(() => {
-      const result = loginOwner(loginPhone.trim(), loginAadhaar.trim());
+    try {
+      const result = await loginOwner(loginPhone.trim(), loginAadhaar.trim());
       setIsLoading(false);
       if (result.success && result.user) {
         setSuccess('Login successful! Redirecting...');
@@ -47,7 +47,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, onSuccess, onClose }
       } else {
         setError(result.message);
       }
-    }, 600);
+    } catch (err) {
+      setIsLoading(false);
+      setError('Login failed. Please try again.');
+    }
   };
 
   const handleAdminLogin = (e: React.FormEvent) => {
@@ -66,12 +69,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, onSuccess, onClose }
     }, 600);
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
-    setTimeout(() => {
-      const result = registerOwner(regName.trim(), regPhone.trim(), regAadhaar.trim());
+    try {
+      const result = await registerOwner(regName.trim(), regPhone.trim(), regAadhaar.trim());
       setIsLoading(false);
       if (result.success) {
         setSuccess('Registration request sent! ✅ The admin will review your details. Once approved, you can login with your phone & Aadhaar digits.');
@@ -79,7 +82,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, onSuccess, onClose }
       } else {
         setError(result.message);
       }
-    }, 600);
+    } catch (err) {
+      setIsLoading(false);
+      setError('Registration failed. Please try again.');
+    }
   };
 
   return (
